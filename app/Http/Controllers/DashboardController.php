@@ -42,7 +42,7 @@ class DashboardController extends Controller
 
         $pages = $allowedPages
             ->when($product, fn ($c) => $c->where('product', $product))
-            ->when($team, fn ($c) => $c->where('team', $team))
+            ->when($team, fn ($c) => $c->filter(fn ($p) => in_array($team, array_map('trim', explode(',', (string) $p->team)), true)))
             ->values();
 
         if ($pages->isEmpty() && ($product || $team)) {
@@ -50,7 +50,9 @@ class DashboardController extends Controller
         }
 
         $products = $allowedPages->pluck('product')->filter()->unique()->sort()->values();
-        $teams = $allowedPages->pluck('team')->filter()->unique()->sort()->values();
+        $teams = $allowedPages->pluck('team')->filter()
+            ->flatMap(fn ($t) => array_map('trim', explode(',', (string) $t)))
+            ->filter()->unique()->sort()->values();
 
         $pageId = $request->input('page', 'all');
         if ($pageId !== 'all' && ! $pages->contains('fb_page_id', $pageId)) {
@@ -241,9 +243,21 @@ class DashboardController extends Controller
         } catch (\Throwable) {
         }
 
+        $teamAccounts = \App\Models\User::where('is_active', true)
+            ->orderByRaw("case when role = 'member' then 0 else 1 end")
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'role']);
+
+        $pageAssigneeIds = [];
+        foreach (\Illuminate\Support\Facades\DB::table('page_user')->get(['page_id', 'user_id']) as $pu) {
+            $pageAssigneeIds[(int) $pu->page_id][] = (int) $pu->user_id;
+        }
+
         return view('settings', $shared + [
             'scanResult' => Cache::get("kpi:scan:{$uid}"),
-            'memberAccounts' => Cache::remember('kpi:member_accounts', 900, fn () => \App\Models\User::where('role', 'member')->orderBy('name')->get(['id', 'name', 'email'])),
+            'memberAccounts' => $teamAccounts,
+            'teamAccounts' => $teamAccounts,
+            'pageAssigneeIds' => $pageAssigneeIds,
             'posShops' => $posShops,
         ]);
     }
@@ -351,10 +365,6 @@ class DashboardController extends Controller
         $page = Page::firstOrNew(['fb_page_id' => $fbPageId]);
         $page->name = $name;
         $page->product = trim((string) $request->input('product')) ?: ($page->product ?: 'Brusko Capsule');
-        $team = trim((string) $request->input('team'));
-        if ($team !== '') {
-            $page->team = $team;
-        }
         if ($bt !== '') {
             $page->botcake_token = $bt;
         }
@@ -363,6 +373,12 @@ class DashboardController extends Controller
         }
         $page->active = true;
         $page->save();
+
+        $assignUserId = (int) $request->input('assign_user_id', 0);
+        if ($assignUserId > 0) {
+            $page->users()->syncWithoutDetaching([$assignUserId]);
+        }
+        Page::syncTeamsFromAccounts();
 
         Cache::flush();
         $this->triggerBackgroundSync($fbPageId);
@@ -386,11 +402,11 @@ class DashboardController extends Controller
         abort_unless($request->user()?->isAdmin(), 403);
         $botcakeInput = $request->input('botcake_token', []);
         $pancakeInput = $request->input('pancake_token', []);
-        $teamInput = $request->input('page_team', []);
+        $ownerInput = $request->input('page_owner_id', []);
         $productInput = $request->input('page_product', []);
         $updated = 0;
 
-        foreach (Page::where('active', true)->get() as $page) {
+        foreach (Page::where('active', true)->with('users:id')->get() as $page) {
             $dirty = false;
             $bt = trim((string) ($botcakeInput[$page->fb_page_id] ?? ''));
             $pt = trim((string) ($pancakeInput[$page->fb_page_id] ?? ''));
@@ -402,11 +418,16 @@ class DashboardController extends Controller
                 $page->pancake_token = $pt;
                 $dirty = true;
             }
-            if (array_key_exists($page->fb_page_id, $teamInput)) {
-                $newTeam = trim((string) $teamInput[$page->fb_page_id]) ?: null;
-                if ($page->team !== $newTeam) {
-                    $page->team = $newTeam;
-                    $dirty = true;
+            if (array_key_exists($page->fb_page_id, $ownerInput)) {
+                $val = (string) $ownerInput[$page->fb_page_id];
+                if ($val !== 'keep') {
+                    $uid = (int) $val;
+                    $curIds = $page->users->pluck('id')->map(fn ($i) => (int) $i)->sort()->values()->all();
+                    $nextIds = $uid > 0 ? [$uid] : [];
+                    if ($curIds !== $nextIds) {
+                        $page->users()->sync($nextIds);
+                        $dirty = true;
+                    }
                 }
             }
             if (array_key_exists($page->fb_page_id, $productInput)) {
@@ -422,14 +443,15 @@ class DashboardController extends Controller
             }
         }
 
+        Page::syncTeamsFromAccounts();
+        Cache::flush();
         if ($updated > 0) {
-            Cache::flush();
             $this->triggerBackgroundSync();
         }
 
         return back()->with('status', $updated > 0
             ? "Updated {$updated} page(s) and started background sync."
-            : 'No changes entered.');
+            : 'Synced page owners from Accounts.');
     }
 
     public function bulkFetchTokens(Request $request)
@@ -774,6 +796,7 @@ class DashboardController extends Controller
             }
         }
 
+        Page::syncTeamsFromAccounts();
         Cache::forget("kpi:scan:{$uid}");
         Cache::flush();
         if (count($selectedIds) === 1) {

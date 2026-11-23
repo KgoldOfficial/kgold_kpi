@@ -36,7 +36,7 @@ class InboxController extends Controller
 
         $pages = $allowedPages
             ->when($product, fn ($c) => $c->where('product', $product))
-            ->when($team, fn ($c) => $c->where('team', $team))
+            ->when($team, fn ($c) => $c->filter(fn ($p) => in_array($team, array_map('trim', explode(',', (string) $p->team)), true)))
             ->values();
 
         if ($pages->isEmpty() && ($product || $team)) {
@@ -44,7 +44,9 @@ class InboxController extends Controller
         }
 
         $products = $allowedPages->pluck('product')->filter()->unique()->sort()->values();
-        $teams = $allowedPages->pluck('team')->filter()->unique()->sort()->values();
+        $teams = $allowedPages->pluck('team')->filter()
+            ->flatMap(fn ($t) => array_map('trim', explode(',', (string) $t)))
+            ->filter()->unique()->sort()->values();
 
         $pageId = (string) $request->input('page', 'all');
         if ($pageId !== 'all' && ! $pages->contains('fb_page_id', $pageId)) {

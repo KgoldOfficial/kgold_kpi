@@ -34,7 +34,7 @@ class AccountController extends Controller
             'pages' => $pages,
             'allPages' => $allPages,
             'products' => $pages->pluck('product')->filter()->unique()->sort()->values(),
-            'teams' => $pages->pluck('team')->filter()->unique()->sort()->values(),
+            'teams' => $pages->pluck('team')->filter()->flatMap(fn ($t) => array_map('trim', explode(',', (string) $t)))->filter()->unique()->sort()->values(),
             'product' => $request->input('product'),
             'team' => $request->input('team'),
             'pageId' => $request->input('page', 'all'),
@@ -80,6 +80,7 @@ class AccountController extends Controller
         ]);
 
         $user->pages()->sync($data['page_ids'] ?? []);
+        Page::syncTeamsFromAccounts();
         \Illuminate\Support\Facades\Cache::flush();
 
         return back()->with('status', "Created account for {$user->name} ({$user->email}).");
@@ -114,6 +115,7 @@ class AccountController extends Controller
         if ($request->has('sync_pages')) {
             $user->pages()->sync($data['page_ids'] ?? []);
         }
+        Page::syncTeamsFromAccounts();
         \Illuminate\Support\Facades\Cache::flush();
 
         return back()->with('status', "Updated account {$user->name}.");
@@ -129,6 +131,7 @@ class AccountController extends Controller
         ]);
 
         $user->pages()->sync($data['page_ids'] ?? []);
+        Page::syncTeamsFromAccounts();
         \Illuminate\Support\Facades\Cache::flush();
 
         return back()->with('status', "Updated assigned pages for {$user->name} (".count($data['page_ids'] ?? [])." page(s)).");
@@ -143,7 +146,9 @@ class AccountController extends Controller
         }
 
         $name = $user->name;
+        $user->pages()->detach();
         $user->delete();
+        Page::syncTeamsFromAccounts();
         \Illuminate\Support\Facades\Cache::flush();
 
         return back()->with('status', "Removed account {$name}.");
@@ -185,6 +190,7 @@ class AccountController extends Controller
             $me->password = Hash::make($data['new_password']);
         }
         $me->save();
+        Page::syncTeamsFromAccounts();
         \Illuminate\Support\Facades\Cache::flush();
 
         return back()->with('status', $changingPassword

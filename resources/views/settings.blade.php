@@ -76,8 +76,13 @@
                 <input type="password" name="pancake_token" placeholder="Paste from pages.fm → Settings → Tools" autocomplete="off" class="field font-mono !text-xs">
             </label>
             <label class="flex flex-col gap-1">
-                <span class="text-[11px] font-semibold text-muted uppercase">Team / Owner</span>
-                <input type="text" name="team" placeholder="e.g. Team A / John" class="field !text-xs">
+                <span class="text-[11px] font-semibold text-muted uppercase">Assigned Account</span>
+                <select name="assign_user_id" class="field !text-xs cursor-pointer">
+                    <option value="0">— Unassigned —</option>
+                    @foreach ($teamAccounts ?? [] as $tAcc)
+                        <option value="{{ $tAcc->id }}">{{ $tAcc->name }} ({{ ucfirst($tAcc->role) }})</option>
+                    @endforeach
+                </select>
             </label>
             <label class="flex flex-col gap-1">
                 <span class="text-[11px] font-semibold text-muted uppercase">Product</span>
@@ -137,9 +142,23 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="!text-left min-w-36">
-                                    <input type="text" name="page_team[{{ $p->fb_page_id }}]" value="{{ $p->team }}"
-                                           placeholder="e.g. Team A" class="field !min-h-[32px] !text-xs w-36">
+                                <td class="!text-left min-w-44">
+                                    @php
+                                        $assignedUids = $pageAssigneeIds[$p->id] ?? [];
+                                        $singleUid = count($assignedUids) === 1 ? $assignedUids[0] : 0;
+                                        $multiAssigned = count($assignedUids) > 1;
+                                    @endphp
+                                    <select name="page_owner_id[{{ $p->fb_page_id }}]" class="field !min-h-[32px] !text-xs w-44 cursor-pointer">
+                                        @if ($multiAssigned)
+                                            <option value="keep" selected>{{ $p->team }} ({{ count($assignedUids) }})</option>
+                                        @endif
+                                        <option value="0" @selected(! $multiAssigned && $singleUid === 0)>— Unassigned —</option>
+                                        @foreach ($teamAccounts ?? [] as $tAcc)
+                                            <option value="{{ $tAcc->id }}" @selected(! $multiAssigned && $singleUid === (int) $tAcc->id)>
+                                                {{ $tAcc->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </td>
                                 <td class="!text-left min-w-36">
                                     <input type="text" name="page_product[{{ $p->fb_page_id }}]" value="{{ $p->product }}"
@@ -301,21 +320,17 @@
                     @endforeach
                 </div>
 
-                <div class="pt-3 border-t border-line grid sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-                    <label class="flex flex-col gap-1">
-                        <span class="text-[11px] font-semibold text-muted uppercase">Team / Owner</span>
-                        <input type="text" name="team" value="{{ $scanResult['owner_name'] }}" placeholder="e.g. Shaina Delacruz" class="field !text-xs bg-white">
-                    </label>
+                <div class="pt-3 border-t border-line grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
                     <label class="flex flex-col gap-1">
                         <span class="text-[11px] font-semibold text-muted uppercase">Product Label <span class="font-normal text-slate-400">(optional)</span></span>
                         <input type="text" name="product" placeholder="Leave blank to use Page Name" class="field !text-xs bg-white">
                     </label>
                     <label class="flex flex-col gap-1">
-                        <span class="text-[11px] font-semibold text-muted uppercase">Also Assign to Member <span class="font-normal text-slate-400">(optional)</span></span>
+                        <span class="text-[11px] font-semibold text-muted uppercase">Assign to Account <span class="font-normal text-slate-400">(optional)</span></span>
                         <select name="assign_user_id" class="field !text-xs bg-white cursor-pointer">
-                            <option value="0">— Admin only for now —</option>
-                            @foreach ($memberAccounts ?? [] as $mAcc)
-                                <option value="{{ $mAcc->id }}">{{ $mAcc->name }} ({{ $mAcc->email }})</option>
+                            <option value="0">— Unassigned for now —</option>
+                            @foreach ($teamAccounts ?? [] as $mAcc)
+                                <option value="{{ $mAcc->id }}">{{ $mAcc->name }} ({{ ucfirst($mAcc->role) }})</option>
                             @endforeach
                         </select>
                     </label>
