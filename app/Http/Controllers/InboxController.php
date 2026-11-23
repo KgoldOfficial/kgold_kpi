@@ -59,13 +59,13 @@ class InboxController extends Controller
             ? $pages->pluck('fb_page_id')->map(fn ($id) => (string) $id)->values()->all()
             : [$pageId];
 
-        // Map page_id -> page metadata + assigned member names
+        // Map page_id -> page metadata + assigned account names (Members + Admins with dedicated pages)
         $pageOwnerMap = Cache::remember('kpi:page_owners_map', 300, function () {
             $map = [];
-            $members = User::where('role', 'member')->with('pages:id,fb_page_id')->orderBy('name')->get();
-            foreach ($members as $m) {
-                foreach ($m->pages as $mp) {
-                    $map[(string) $mp->fb_page_id][] = $m->name;
+            $users = User::with('pages:id,fb_page_id')->orderByRaw("case when role = 'member' then 0 else 1 end")->orderBy('name')->get();
+            foreach ($users as $u) {
+                foreach ($u->pages as $mp) {
+                    $map[(string) $mp->fb_page_id][] = $u->name;
                 }
             }
 

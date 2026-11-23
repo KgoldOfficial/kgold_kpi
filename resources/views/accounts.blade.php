@@ -84,7 +84,7 @@
         <div class="card-head">
             <div>
                 <h2 class="card-title"><x-icon name="users" class="size-4 text-primary"/> Active Accounts ({{ $accounts->count() }})</h2>
-                <p class="card-sub">Click "Assign Pages" on any member to pick their pages, or "Edit" to update name/email/password</p>
+                <p class="card-sub">Click "Assign Pages" on any account (Admin or Member) to set their dedicated pages, or "Edit" to update details</p>
             </div>
         </div>
 
@@ -144,11 +144,7 @@
                                 @endif
                             </td>
                             <td class="!text-left">
-                                @if ($acc->isAdmin())
-                                    <span class="text-xs text-muted">Full access to all {{ $allPages->count() }} pages</span>
-                                @elseif ($acc->pages->isEmpty())
-                                    <span class="pill bg-amber-50 text-amber-800">No pages assigned yet</span>
-                                @else
+                                @if ($acc->pages->isNotEmpty())
                                     <div class="flex flex-wrap items-center gap-1.5 max-w-md">
                                         @foreach ($acc->pages->take(4) as $ap)
                                             <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 text-xs font-medium text-ink">
@@ -160,15 +156,20 @@
                                             <span class="pill bg-primary-soft text-primary">+{{ $acc->pages->count() - 4 }} more</span>
                                         @endif
                                     </div>
+                                    @if ($acc->isAdmin())
+                                        <div class="text-[10.5px] text-muted mt-0.5">{{ $acc->pages->count() }} dedicated · also has full Admin access to all {{ $allPages->count() }} pages</div>
+                                    @endif
+                                @elseif ($acc->isAdmin())
+                                    <span class="text-xs text-muted">Full access to all {{ $allPages->count() }} pages <span class="text-slate-400">(no dedicated pages set)</span></span>
+                                @else
+                                    <span class="pill bg-amber-50 text-amber-800">No pages assigned yet</span>
                                 @endif
                             </td>
                             <td>
                                 <div class="inline-flex items-center justify-end gap-1.5">
-                                    @if (! $acc->isAdmin())
-                                        <button type="button" data-open-assign='@json($editPayload)' class="btn-ghost !min-h-[30px] !px-2.5 !text-xs">
-                                            <x-icon name="layers" class="size-3.5 text-primary"/> Assign Pages
-                                        </button>
-                                    @endif
+                                    <button type="button" data-open-assign='@json($editPayload)' class="btn-ghost !min-h-[30px] !px-2.5 !text-xs">
+                                        <x-icon name="layers" class="size-3.5 text-primary"/> Assign Pages
+                                    </button>
                                     <button type="button" data-open-edit='@json($editPayload)' class="btn-ghost !min-h-[30px] !px-2.5 !text-xs">
                                         <x-icon name="edit" class="size-3.5"/> Edit
                                     </button>

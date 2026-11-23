@@ -186,13 +186,13 @@ class EodController extends Controller
         $todayStats = $this->computeWindow($pageIds, $startUtc, $endUtc);
         $yesterdayStats = $this->computeWindow($pageIds, $prevStartUtc, $prevEndUtc);
 
-        // Map page_id -> page model & assigned member names
-        $usersWithPages = User::with(['pages:id,fb_page_id,name'])->orderBy('name')->get();
-        $members = $usersWithPages->where('role', 'member')->values();
+        // Map page_id -> page model & assigned account names (Members + Admins who have dedicated assigned pages)
+        $usersWithPages = User::with(['pages' => fn ($q) => $q->where('pages.active', true)->select('pages.id', 'pages.fb_page_id', 'pages.name', 'pages.product')])->orderBy('name')->get();
+        $members = $usersWithPages->filter(fn (User $u) => $u->role === 'member' || $u->pages->isNotEmpty())->values();
         $pageOwnerMap = [];
-        foreach ($members as $m) {
-            foreach ($m->pages as $mp) {
-                $pageOwnerMap[$mp->fb_page_id][] = $m->name;
+        foreach ($usersWithPages as $u) {
+            foreach ($u->pages as $mp) {
+                $pageOwnerMap[$mp->fb_page_id][] = $u->name;
             }
         }
 
@@ -206,6 +206,9 @@ class EodController extends Controller
                     count(*) as orders,
                     coalesce(sum(total), 0) as sales,
                     count(*) filter (where source_type = 'botcake_ai') as ai_orders,
+                    coalesce(sum(total) filter (where source_type = 'botcake_ai'), 0) as ai_sales,
+                    count(*) filter (where source_type = 'broadcast' or assisted_type = 'broadcast') as bc_orders,
+                    count(*) filter (where source_type = 'sequence' or assisted_type = 'sequence') as seq_orders,
                     count(*) filter (where source_type = 'agent') as agent_orders,
                     coalesce(sum(total) filter (where source_type = 'agent'), 0) as agent_sales
                 ")
@@ -228,7 +231,28 @@ class EodController extends Controller
             ? Broadcast::whereIn('page_id', $pageIds)
                 ->whereBetween('sent_at', [$startUtc, $endUtc])
                 ->where('status', '!=', 'SCHEDULED')
-                ->selectRaw('page_id, count(*) as bc_count, coalesce(sum(delivered), 0) as delivered, coalesce(sum(phone_count), 0) as phones')
+                ->selectRaw('
+                    page_id,
+                    count(*) as bc_count,
+                    count(*) filter (where delivered > 0 or targeted = 0) as bc_successful,
+                    coalesce(sum(targeted), 0) as targeted,
+                    coalesce(sum(delivered), 0) as delivered,
+                    coalesce(sum(failed), 0) as failed,
+                    coalesce(sum(phone_count), 0) as phones
+                ')
+                ->groupBy('page_id')
+                ->get()
+                ->keyBy('page_id')
+            : collect();
+
+        $inboxByPage = (! empty($pageIds) && Schema::hasTable('inbox_conversations'))
+            ? InboxConversation::whereIn('page_id', $pageIds)
+                ->whereBetween('last_message_at', [$startUtc, $endUtc])
+                ->selectRaw("
+                    page_id,
+                    count(*) filter (where last_sender_type = 'customer' and not has_order_today) as unanswered,
+                    count(*) filter (where last_sender_type = 'human_agent') as human_assisted
+                ")
                 ->groupBy('page_id')
                 ->get()
                 ->keyBy('page_id')
@@ -303,54 +327,118 @@ class EodController extends Controller
 
         $activeBcPagesCount = $bcTodayByPage->filter(fn ($b) => (int) $b->bc_count > 0)->count();
 
-        // 3) Submitted Member EODs + Per-Member Live Stats
+        // 3) Live Auto-Computed Member EOD Sections (always visible even if member hasn't clicked Submit!) + Optional Submitted Notes
         $submissions = Schema::hasTable('eod_submissions')
             ? EodSubmission::whereDate('report_date', $dayStartLocal->toDateString())->get()->keyBy('user_id')
             : collect();
 
-        $memberSections = $members->map(function (User $m) use ($ordTodayByPage, $bcTodayByPage, $submissions) {
+        $memberSections = $members->map(function (User $m) use ($ordTodayByPage, $bcTodayByPage, $inboxByPage, $submissions) {
             $mPages = $m->pages;
             $ord = 0;
             $sal = 0.0;
             $ai = 0;
+            $aiSal = 0.0;
+            $bcOrd = 0;
+            $seqOrd = 0;
             $agOrd = 0;
             $agSal = 0.0;
             $bcSends = 0;
+            $bcSucc = 0;
+            $bcTargeted = 0;
             $bcDeliv = 0;
+            $bcFailedMsgs = 0;
+            $bcPhones = 0;
+            $activeBcPages = 0;
+            $inbAssisted = 0;
+            $inbUnanswered = 0;
+            $manualPagesList = [];
 
             foreach ($mPages as $mp) {
-                $ot = $ordTodayByPage[$mp->fb_page_id] ?? null;
-                $bc = $bcTodayByPage[$mp->fb_page_id] ?? null;
+                $pid = (string) $mp->fb_page_id;
+                $ot = $ordTodayByPage[$pid] ?? null;
+                $bc = $bcTodayByPage[$pid] ?? null;
+                $inb = $inboxByPage[$pid] ?? null;
+
                 $ord += (int) ($ot->orders ?? 0);
                 $sal += (float) ($ot->sales ?? 0);
                 $ai += (int) ($ot->ai_orders ?? 0);
-                $agOrd += (int) ($ot->agent_orders ?? 0);
+                $aiSal += (float) ($ot->ai_sales ?? 0);
+                $bcOrd += (int) ($ot->bc_orders ?? 0);
+                $seqOrd += (int) ($ot->seq_orders ?? 0);
+                $pageAgOrd = (int) ($ot->agent_orders ?? 0);
+                $agOrd += $pageAgOrd;
                 $agSal += (float) ($ot->agent_sales ?? 0);
-                $bcSends += (int) ($bc->bc_count ?? 0);
+                if ($pageAgOrd > 0) {
+                    $manualPagesList[] = "{$mp->name} ({$pageAgOrd})";
+                }
+
+                $pBcCount = (int) ($bc->bc_count ?? 0);
+                if ($pBcCount > 0) {
+                    $activeBcPages++;
+                }
+                $bcSends += $pBcCount;
+                $bcSucc += (int) ($bc->bc_successful ?? 0);
+                $bcTargeted += (int) ($bc->targeted ?? 0);
                 $bcDeliv += (int) ($bc->delivered ?? 0);
+                $bcFailedMsgs += (int) ($bc->failed ?? 0);
+                $bcPhones += (int) ($bc->phones ?? 0);
+
+                $inbAssisted += (int) ($inb->human_assisted ?? 0);
+                $inbUnanswered += (int) ($inb->unanswered ?? 0);
+            }
+
+            $bcDelivPct = $bcTargeted > 0 ? ($bcDeliv / $bcTargeted * 100) : null;
+            $aiSharePct = $ord > 0 ? ($ai / $ord * 100) : null;
+            $bcFailedRuns = max(0, $bcSends - $bcSucc);
+
+            $prodGroups = $mPages->pluck('product')->filter()->countBy()
+                ->map(fn ($cnt, $prod) => "{$prod} ({$cnt})")->values()->take(4)->implode(', ');
+
+            $bcRateTxt = $bcDelivPct !== null ? number_format($bcDelivPct, 1).'% delivery rate' : '0 targeted sends';
+            $aiRateTxt = $aiSharePct !== null ? number_format($aiSharePct, 1).'% AI-closed' : '0% AI';
+
+            $summaryParts = [
+                "Monitored {$mPages->count()} assigned page(s)".($prodGroups ? " [{$prodGroups}]" : '')." ({$activeBcPages}/{$mPages->count()} active on broadcast).",
+                'Broadcasts: '.number_format($bcSends)." send(s) ({$bcSucc} successful".($bcFailedRuns > 0 ? ", {$bcFailedRuns} failed" : '').') — '.number_format($bcDeliv).' / '.number_format($bcTargeted)." delivered ({$bcRateTxt}) and ".number_format($bcPhones).' phone lead(s) captured.',
+                'POS Sales & Attribution: '.number_format($ord).' verified order(s) (₱'.number_format($sal, 0).") — ".number_format($ai)." Botcake AI ({$aiRateTxt}, ₱".number_format($aiSal, 0).'), '.number_format($bcOrd).' broadcast-driven, '.number_format($seqOrd).' sequence-driven.',
+            ];
+            if ($agOrd > 0) {
+                $summaryParts[] = "{$agOrd} order(s) (₱".number_format($agSal, 0).') handled manually on: '.implode(', ', array_slice($manualPagesList, 0, 5)).'.';
+            }
+            if ($inbAssisted > 0 || $inbUnanswered > 0) {
+                $summaryParts[] = "Inbox: {$inbAssisted} manually assisted chat(s), {$inbUnanswered} unanswered chat(s) without order yet.";
             }
 
             $sub = $submissions[$m->id] ?? null;
-            $defaultSummary = "Monitored {$mPages->count()} assigned page(s); tracked ".number_format($ord).' verified POS order(s) (₱'.number_format($sal, 0).', '.number_format($ai).' closed by Botcake AI) and '.number_format($bcSends).' broadcast send(s) ('.number_format($bcDeliv).' delivered).';
-            if ($agOrd > 0) {
-                $defaultSummary .= " {$agOrd} order(s) (₱".number_format($agSal, 0).') on assigned pages were handled manually by an agent.';
-            }
 
             return [
                 'id' => $m->id,
                 'name' => $m->name,
                 'email' => $m->email,
                 'pages_count' => $mPages->count(),
+                'active_bc_pages' => $activeBcPages,
                 'orders' => $ord,
                 'sales' => $sal,
                 'ai_orders' => $ai,
+                'ai_sales' => $aiSal,
+                'ai_pct' => $aiSharePct,
+                'bc_orders' => $bcOrd,
+                'seq_orders' => $seqOrd,
                 'agent_orders' => $agOrd,
                 'agent_sales' => $agSal,
                 'bc_sends' => $bcSends,
+                'bc_successful' => $bcSucc,
+                'bc_failed_runs' => $bcFailedRuns,
+                'bc_targeted' => $bcTargeted,
                 'bc_delivered' => $bcDeliv,
+                'bc_failed_msgs' => $bcFailedMsgs,
+                'bc_deliv_pct' => $bcDelivPct,
+                'bc_phones' => $bcPhones,
+                'inbox_assisted' => $inbAssisted,
+                'inbox_unanswered' => $inbUnanswered,
                 'submitted_at' => $sub?->submitted_at,
                 'submission' => $sub?->payload ?? null,
-                'default_summary' => $defaultSummary,
+                'default_summary' => implode(' ', $summaryParts),
             ];
         })->values();
 
@@ -427,7 +515,7 @@ class EodController extends Controller
 
         $allPages = Cache::remember('kpi:all_pages', 900, fn () => DashboardController::lightPagesQuery()->get());
         $members = $isAdmin
-            ? Cache::remember('kpi:member_accounts', 900, fn () => User::where('role', 'member')->orderBy('name')->get(['id', 'name', 'email']))
+            ? Cache::remember('kpi:member_accounts', 900, fn () => User::orderByRaw("case when role = 'member' then 0 else 1 end")->orderBy('name')->get(['id', 'name', 'email', 'role']))
             : collect();
 
         $targetMember = $me;
@@ -436,15 +524,15 @@ class EodController extends Controller
             $targetMember = User::find($reqMemberId) ?? $members->first();
         }
 
-        if ($targetMember->isAdmin()) {
-            $assignedPages = $allPages;
-        } else {
-            $assignedDbIds = Cache::remember(
-                "kpi:user_pages:{$targetMember->id}",
-                900,
-                fn () => $targetMember->pages()->pluck('pages.id')->all()
-            );
+        $assignedDbIds = Cache::remember(
+            "kpi:user_pages:{$targetMember->id}",
+            900,
+            fn () => $targetMember->pages()->pluck('pages.id')->all()
+        );
+        if (! empty($assignedDbIds) || ! $targetMember->isAdmin()) {
             $assignedPages = $allPages->whereIn('id', $assignedDbIds)->values();
+        } else {
+            $assignedPages = $allPages;
         }
 
         $pageIds = $assignedPages->pluck('fb_page_id')->map(fn ($id) => (string) $id)->values()->all();

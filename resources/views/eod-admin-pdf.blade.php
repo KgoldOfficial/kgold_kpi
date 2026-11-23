@@ -260,13 +260,66 @@
         </table>
     @endif
 
+    @if ($memberSections->isNotEmpty())
+        <h3>Team Member Live KPI Breakdown (Assigned Pages)</h3>
+        <table class="sub-tbl">
+            <thead>
+                <tr>
+                    <th>Team Member</th>
+                    <th class="right">Pages (BC)</th>
+                    <th class="right">BC Runs</th>
+                    <th class="right">Broadcast %</th>
+                    <th class="right">Leads</th>
+                    <th class="right">POS Sales / Qty</th>
+                    <th class="right">AI Share</th>
+                    <th class="right">Manual / Inbox</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($memberSections as $mi => $ms)
+                    <tr class="{{ $mi % 2 === 1 ? 'alt' : '' }}">
+                        <td class="bold">{{ $ms['name'] }}</td>
+                        <td class="right">{{ $ms['active_bc_pages'] }}/{{ $ms['pages_count'] }}</td>
+                        <td class="right bold">{{ kpi_num($ms['bc_successful']) }}/{{ kpi_num($ms['bc_sends']) }}</td>
+                        <td class="right bold">
+                            @if ($ms['bc_deliv_pct'] !== null)
+                                {{ number_format($ms['bc_deliv_pct'], 1) }}% ({{ kpi_num($ms['bc_delivered']) }}/{{ kpi_num($ms['bc_targeted']) }})
+                            @else
+                                —
+                            @endif
+                        </td>
+                        <td class="right">{{ kpi_num($ms['bc_phones']) }}</td>
+                        <td class="right"><span class="good">{{ kpi_peso($ms['sales']) }}</span> / {{ kpi_num($ms['orders']) }}</td>
+                        <td class="right indigo">{{ $ms['ai_pct'] !== null ? number_format($ms['ai_pct'], 1).'% ('.kpi_num($ms['ai_orders']).')' : '—' }}</td>
+                        <td class="right">{{ $ms['agent_orders'] }} ord · {{ $ms['inbox_assisted'] }} asst / {{ $ms['inbox_unanswered'] }} open</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+
     @foreach ($memberSections as $idx => $ms)
         @php
             $letter = chr(66 + $idx);
-            $noteTxt = $memberNotes[(string) $ms['id']] ?? ($ms['submission']['summary'] ?? $ms['default_summary']);
+            $noteTxt = $memberNotes[(string) $ms['id']] ?? (!empty($ms['submission']['summary']) ? $ms['submission']['summary'] : $ms['default_summary']);
+            $customSubRows = is_array($ms['submission']['custom_rows'] ?? null) ? $ms['submission']['custom_rows'] : [];
         @endphp
         <h3>{{ $letter }}. {{ $ms['name'] }} — Assigned Pages ({{ $ms['pages_count'] }})</h3>
+        <p class="muted" style="margin: 1px 0 3px 0; font-size: 9.5px;">
+            <strong>Broadcast %:</strong> {{ $ms['bc_deliv_pct'] !== null ? number_format($ms['bc_deliv_pct'], 1).'%' : '—' }} ({{ kpi_num($ms['bc_delivered']) }}/{{ kpi_num($ms['bc_targeted']) }} · {{ $ms['bc_successful'] }}/{{ $ms['bc_sends'] }} runs)
+            &nbsp;|&nbsp; <strong>POS:</strong> {{ kpi_num($ms['orders']) }} ord ({{ kpi_peso($ms['sales']) }})
+            &nbsp;|&nbsp; <strong>Botcake AI:</strong> {{ kpi_num($ms['ai_orders']) }}{{ $ms['ai_pct'] !== null ? ' ('.number_format($ms['ai_pct'], 1).'%)' : '' }}
+            &nbsp;|&nbsp; <strong>Leads:</strong> {{ kpi_num($ms['bc_phones']) }}
+            &nbsp;|&nbsp; <strong>Inbox:</strong> {{ $ms['inbox_assisted'] }} assisted, {{ $ms['inbox_unanswered'] }} unanswered
+        </p>
         <p style="margin: 2px 0 6px 0;">{{ $noteTxt }}</p>
+        @if (!empty($customSubRows))
+            <ul style="margin: 1px 0 6px 0;">
+                @foreach ($customSubRows as $csr)
+                    <li>Logged {{ $csr['type'] ?? 'Sale' }} on <strong>{{ $csr['page'] ?? 'Page' }}</strong>: {{ number_format((int) ($csr['orders'] ?? 0)) }} ord (₱{{ number_format((float) ($csr['sales'] ?? 0), 0) }}) {{ !empty($csr['note']) ? '— '.$csr['note'] : '' }}</li>
+                @endforeach
+            </ul>
+        @endif
     @endforeach
 
     @if (!empty($issuesRows))

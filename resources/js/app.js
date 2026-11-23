@@ -194,11 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
-    const createRoleSel = document.getElementById('create-role-select');
-    const createPagesBox = document.getElementById('create-pages-box');
-    createRoleSel?.addEventListener('change', () => {
-        createPagesBox?.classList.toggle('hidden', createRoleSel.value === 'admin');
-    });
+    // Keep Assign Dedicated Pages checklist visible for both Member and Admin roles
 
     document.querySelectorAll('[data-open-assign]').forEach((btn) => {
         btn.addEventListener('click', () => {

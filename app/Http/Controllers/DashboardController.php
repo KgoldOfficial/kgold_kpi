@@ -768,9 +768,9 @@ class DashboardController extends Controller
         }
 
         if ($assignUserId > 0 && ! empty($importedDbIds)) {
-            $member = \App\Models\User::find($assignUserId);
-            if ($member && ! $member->isAdmin()) {
-                $member->pages()->syncWithoutDetaching($importedDbIds);
+            $assignee = \App\Models\User::find($assignUserId);
+            if ($assignee) {
+                $assignee->pages()->syncWithoutDetaching($importedDbIds);
             }
         }
 

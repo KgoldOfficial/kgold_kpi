@@ -436,18 +436,124 @@
                         </div>
                     </div>
 
+                    @if ($memberSections->isNotEmpty())
+                        <div class="space-y-1.5 pt-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-xs font-bold text-[#162B4D]">Live Per-Member KPI Breakdown (Auto-Synced from Assigned Pages)</div>
+                                <span class="no-print text-[10.5px] text-muted">Always live — even if members haven’t clicked Submit</span>
+                            </div>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full text-[11.5px] border-collapse num">
+                                    <thead>
+                                        <tr class="bg-[#162B4D] text-white text-[10px] uppercase tracking-wider">
+                                            <th class="py-2 px-2.5 text-left font-bold">Team Member</th>
+                                            <th class="py-2 px-2 text-right font-bold">Pages (BC)</th>
+                                            <th class="py-2 px-2 text-right font-bold">Broadcasts</th>
+                                            <th class="py-2 px-2.5 text-right font-bold">Broadcast %</th>
+                                            <th class="py-2 px-2 text-right font-bold">Leads</th>
+                                            <th class="py-2 px-2.5 text-right font-bold">POS Sales / Qty</th>
+                                            <th class="py-2 px-2 text-right font-bold">AI Share</th>
+                                            <th class="py-2 px-2 text-right font-bold">Manual / Inbox</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200">
+                                        @foreach ($memberSections as $ms)
+                                            <tr class="even:bg-slate-50/70">
+                                                <td class="py-1.5 px-2.5 font-semibold text-slate-900">
+                                                    <div>{{ $ms['name'] }}</div>
+                                                    <a href="{{ route('eod', ['mode' => 'member', 'date' => $reportDate, 'member_id' => $ms['id']]) }}" class="no-print text-[10px] font-medium text-primary hover:underline">
+                                                        View full EOD ↗
+                                                    </a>
+                                                </td>
+                                                <td class="py-1.5 px-2 text-right text-slate-700">{{ $ms['active_bc_pages'] }}/{{ $ms['pages_count'] }}</td>
+                                                <td class="py-1.5 px-2 text-right">
+                                                    <span class="font-bold text-slate-900">{{ kpi_num($ms['bc_successful']) }}/{{ kpi_num($ms['bc_sends']) }}</span>
+                                                </td>
+                                                <td class="py-1.5 px-2.5 text-right">
+                                                    @if ($ms['bc_deliv_pct'] !== null)
+                                                        <span class="font-bold {{ $ms['bc_deliv_pct'] >= 90 ? 'text-emerald-700' : ($ms['bc_deliv_pct'] >= 75 ? 'text-amber-700' : 'text-bad') }}">
+                                                            {{ number_format($ms['bc_deliv_pct'], 1) }}%
+                                                        </span>
+                                                        <div class="text-[10px] text-slate-500">{{ kpi_num($ms['bc_delivered']) }}/{{ kpi_num($ms['bc_targeted']) }}</div>
+                                                    @else
+                                                        <span class="text-slate-400">—</span>
+                                                    @endif
+                                                </td>
+                                                <td class="py-1.5 px-2 text-right text-slate-700">{{ kpi_num($ms['bc_phones']) }}</td>
+                                                <td class="py-1.5 px-2.5 text-right">
+                                                    <span class="font-bold text-emerald-700">{{ kpi_peso($ms['sales']) }}</span>
+                                                    <span class="text-slate-600">/ {{ kpi_num($ms['orders']) }}</span>
+                                                </td>
+                                                <td class="py-1.5 px-2 text-right">
+                                                    @if ($ms['ai_pct'] !== null)
+                                                        <span class="font-semibold text-[#4B55F5]">{{ number_format($ms['ai_pct'], 1) }}%</span>
+                                                        <span class="text-[10px] text-slate-500">({{ kpi_num($ms['ai_orders']) }})</span>
+                                                    @else
+                                                        <span class="text-slate-400">—</span>
+                                                    @endif
+                                                </td>
+                                                <td class="py-1.5 px-2 text-right text-[10.5px]">
+                                                    <div class="{{ $ms['agent_orders'] > 0 ? 'text-amber-800 font-semibold' : 'text-slate-500' }}">{{ $ms['agent_orders'] }} manual ord</div>
+                                                    <div class="text-slate-500">{{ $ms['inbox_assisted'] }} asst · {{ $ms['inbox_unanswered'] }} open</div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
+
                     @foreach ($memberSections as $idx => $ms)
-                        @php $letter = chr(66 + $idx); @endphp
-                        <div class="space-y-1 pt-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <h4 class="font-bold text-slate-900">{{ $letter }}. {{ $ms['name'] }} — Assigned Pages ({{ $ms['pages_count'] }})</h4>
-                                @if ($ms['submitted_at'])
-                                    <span class="no-print pill bg-emerald-50 text-good">EOD Submitted {{ kpi_time($ms['submitted_at'], 'g:i A') }}</span>
+                        @php
+                            $letter = chr(66 + $idx);
+                            $customSubRows = is_array($ms['submission']['custom_rows'] ?? null) ? $ms['submission']['custom_rows'] : [];
+                        @endphp
+                        <div class="space-y-1.5 pt-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="font-bold text-slate-900">
+                                    {{ $letter }}. {{ $ms['name'] }} — Assigned Pages ({{ $ms['pages_count'] }})
+                                </h4>
+                                <div class="no-print flex items-center gap-1.5">
+                                    @if ($ms['submitted_at'])
+                                        <span class="pill bg-emerald-50 text-good">Submitted {{ kpi_time($ms['submitted_at'], 'g:i A') }}</span>
+                                    @else
+                                        <span class="pill bg-primary-soft text-primary">Live Auto-Synced</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] num">
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                                    <b>BC Delivery:</b> {{ $ms['bc_deliv_pct'] !== null ? number_format($ms['bc_deliv_pct'], 1).'%' : '—' }} ({{ kpi_num($ms['bc_delivered']) }}/{{ kpi_num($ms['bc_targeted']) }} · {{ $ms['bc_successful'] }}/{{ $ms['bc_sends'] }} runs)
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800">
+                                    <b>POS:</b> {{ kpi_num($ms['orders']) }} ord ({{ kpi_peso($ms['sales']) }})
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-[#4B55F5]">
+                                    <b>AI Closed:</b> {{ kpi_num($ms['ai_orders']) }}{{ $ms['ai_pct'] !== null ? ' ('.number_format($ms['ai_pct'], 1).'%)' : '' }}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800">
+                                    <b>Phone Leads:</b> {{ kpi_num($ms['bc_phones']) }}
+                                </span>
+                                @if ($ms['inbox_assisted'] > 0 || $ms['inbox_unanswered'] > 0)
+                                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">
+                                        <b>Inbox:</b> {{ $ms['inbox_assisted'] }} assisted · {{ $ms['inbox_unanswered'] }} unanswered
+                                    </span>
                                 @endif
                             </div>
+
                             <div data-member-note="{{ $ms['id'] }}" contenteditable="true" class="rounded-lg focus:bg-primary-soft/25 focus:outline-none px-1 -mx-1 text-slate-700">
-                                {{ $ms['submission']['summary'] ?? $ms['default_summary'] }}
+                                {{ !empty($ms['submission']['summary']) ? $ms['submission']['summary'] : $ms['default_summary'] }}
                             </div>
+
+                            @if (!empty($customSubRows))
+                                <div class="text-[11px] text-slate-600 pl-3 border-l-2 border-indigo-200 space-y-0.5 num">
+                                    @foreach ($customSubRows as $csr)
+                                        <div>+ Logged {{ $csr['type'] ?? 'Sale' }} on <b>{{ $csr['page'] ?? 'Page' }}</b>: {{ number_format((int) ($csr['orders'] ?? 0)) }} ord (₱{{ number_format((float) ($csr['sales'] ?? 0), 0) }}) {{ !empty($csr['note']) ? '— '.$csr['note'] : '' }}</div>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                     @endforeach
                 </section>
