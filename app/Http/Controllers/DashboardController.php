@@ -417,6 +417,11 @@ class DashboardController extends Controller
             if ($pt !== '') {
                 $page->pancake_token = $pt;
                 $dirty = true;
+                // Re-queue recent misattributed organic orders so they get credited to Botcake AI / Broadcast / Sequence
+                PosOrder::where('page_id', $page->fb_page_id)
+                    ->where('ordered_at', '>=', now()->subDays(3)->utc())
+                    ->where('source_type', 'organic')
+                    ->update(['attributed_at' => null, 'source_type' => null, 'source_name' => null]);
             }
             if (array_key_exists($page->fb_page_id, $ownerInput)) {
                 $val = (string) $ownerInput[$page->fb_page_id];
@@ -763,7 +768,14 @@ class DashboardController extends Controller
                 }
             }
             if (! empty($pcTok)) {
+                $tokenChanged = $page->pancake_token !== $pcTok;
                 $page->pancake_token = $pcTok;
+                if ($tokenChanged) {
+                    PosOrder::where('page_id', $pid)
+                        ->where('ordered_at', '>=', now()->subDays(3)->utc())
+                        ->where('source_type', 'organic')
+                        ->update(['attributed_at' => null, 'source_type' => null, 'source_name' => null]);
+                }
             }
 
             $page->active = true;

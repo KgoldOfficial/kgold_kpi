@@ -18,7 +18,13 @@ class PancakeClient
             throw new \RuntimeException("Pancake {$path} failed: HTTP {$res->status()}");
         }
 
-        return $res->json() ?? [];
+        $json = $res->json() ?? [];
+        if (is_array($json) && array_key_exists('success', $json) && $json['success'] === false) {
+            $errMsg = $json['message'] ?? ('error_code '.($json['error_code'] ?? 'unknown'));
+            throw new \RuntimeException("Pancake {$path} rejected token: {$errMsg}");
+        }
+
+        return $json;
     }
 
     /** Messages of one conversation (newest batch; pass $currentCount to load older ones). */

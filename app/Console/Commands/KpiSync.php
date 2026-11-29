@@ -85,6 +85,9 @@ class KpiSync extends Command
                             } catch (\Throwable $e) {
                                 $failed++;
                                 $this->warn("  order {$order->id}: {$e->getMessage()}");
+                                if (str_contains($e->getMessage(), 'rejected token')) {
+                                    break; // Stop retrying remaining orders on this page until Pancake token is refreshed
+                                }
                             }
                         }
                         PosOrder::where('page_id', $page->fb_page_id)
