@@ -7,6 +7,9 @@
     $seqSalesSum = $sequences->sum('sales');
     $seqAssistedSum = $sequences->sum('assisted');
     $seqPhoneRange = $sequences->sum(fn ($s) => $s->phone_in_range ?? 0);
+    $seqWithOrders = $sequences->filter(fn ($s) => ($s->orders + $s->assisted) > 0)->count();
+    $seqZeroOrders = max(0, $sequences->count() - $seqWithOrders);
+    $seqHitRate = $sequences->isNotEmpty() ? $seqWithOrders / $sequences->count() : null;
 @endphp
 
 @section('content')
@@ -49,7 +52,7 @@
         <div class="p-5">
             <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Credited Sequence Orders</div>
             <div class="num text-2xl font-bold text-ink mt-1">{{ kpi_num($seqOrdersCount) }}</div>
-            <div class="text-[11px] text-muted mt-2 num">+ {{ kpi_num($seqAssistedSum) }} AI/agent orders assisted by sequences</div>
+            <div class="text-[11px] text-muted mt-2 num">+ {{ kpi_num($seqAssistedSum) }} AI/agent · <b>{{ kpi_num($seqWithOrders) }}/{{ kpi_num($sequences->count()) }}</b> seqs w/ orders ({{ kpi_pct($seqHitRate, 0) }})</div>
         </div>
 
         <div class="p-5">
@@ -66,14 +69,30 @@
                 <h2 class="card-title">Sequence Retention & Drop-Off</h2>
                 <p class="card-sub">Click any sequence row to expand its step-by-step retention bars</p>
             </div>
-            <div class="relative">
-                <x-icon name="search" class="size-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"/>
-                <input type="search" data-table-search="seq-table" placeholder="Search sequence or page…" aria-label="Search sequences" class="search-field w-52">
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1 text-xs">
+                    <button type="button" data-seq-order-filter="all"
+                            class="px-2.5 py-1 rounded-full border border-primary bg-primary text-white font-semibold cursor-pointer transition-colors">
+                        All ({{ kpi_num($sequences->count()) }})
+                    </button>
+                    <button type="button" data-seq-order-filter="with_orders"
+                            class="px-2.5 py-1 rounded-full border border-line bg-white text-muted hover:text-ink font-semibold cursor-pointer transition-colors">
+                        Has Orders ({{ kpi_num($seqWithOrders) }})
+                    </button>
+                    <button type="button" data-seq-order-filter="no_orders"
+                            class="px-2.5 py-1 rounded-full border border-line bg-white text-muted hover:text-ink font-semibold cursor-pointer transition-colors">
+                        0 Orders ({{ kpi_num($seqZeroOrders) }})
+                    </button>
+                </div>
+                <div class="relative">
+                    <x-icon name="search" class="size-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"/>
+                    <input type="search" data-table-search="seq-table" placeholder="Search sequence or page…" aria-label="Search sequences" class="search-field w-52">
+                </div>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table id="seq-table" class="tbl">
+            <table id="seq-table" data-active-order-filter="all" class="tbl">
                 <thead>
                     <tr>
                         <th>Sequence</th>
@@ -89,7 +108,7 @@
                     </tr>
                 </thead>
                 @forelse ($sequences as $s)
-                    <tbody class="group/seq" data-search-item data-search="{{ strtolower($s->name.' '.$s->page_name) }}">
+                    <tbody class="group/seq" data-search-item data-has-orders="{{ ($s->orders + $s->assisted) > 0 ? '1' : '0' }}" data-search="{{ strtolower($s->name.' '.$s->page_name) }}">
                         <tr class="cursor-pointer" onclick="this.parentElement.classList.toggle('open'); document.getElementById('seq-{{ $s->id }}').classList.toggle('hidden')">
                             <td class="max-w-72">
                                 <div class="flex items-center gap-2.5">

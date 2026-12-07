@@ -15,6 +15,9 @@
     $tAssistS = $broadcasts->sum('assisted_sales');
     $tTotalS = $tS + $tAssistS;
     $delivRate = $tT > 0 ? $tD / $tT : 0;
+    $bcWithOrders = $broadcasts->where('total_orders', '>', 0)->count();
+    $bcZeroOrders = max(0, $broadcasts->count() - $bcWithOrders);
+    $bcHitRate = $broadcasts->isNotEmpty() ? $bcWithOrders / $broadcasts->count() : null;
 @endphp
 
 @section('content')
@@ -62,7 +65,7 @@
             <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Broadcast-Driven POS Sales (24h)</div>
             <div class="num text-2xl font-bold text-good mt-1">{{ kpi_peso($tTotalS) }}</div>
             <div class="text-[11px] text-muted mt-2 num">
-                <b>{{ kpi_num($tTotalO) }}</b> orders ({{ kpi_num($tO) }} direct · {{ kpi_num($tA) }} AI-closed)
+                <b>{{ kpi_num($tTotalO) }}</b> orders ({{ kpi_num($tO) }} direct · {{ kpi_num($tA) }} AI) · <b>{{ kpi_num($bcWithOrders) }}/{{ kpi_num($broadcasts->count()) }}</b> BCs w/ orders ({{ kpi_pct($bcHitRate, 0) }})
             </div>
         </div>
     </section>
@@ -80,14 +83,35 @@
                 <p class="card-sub">Click any broadcast to open its full delivery & Meta failure breakdown</p>
             </div>
 
-            <div class="relative">
-                <x-icon name="search" class="size-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"/>
-                <input id="bc-search" type="search" placeholder="Search broadcast or page…" aria-label="Search broadcasts" class="search-field w-56">
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1 text-xs">
+                    <button type="button" data-bc-order-filter="all"
+                            class="px-2.5 py-1 rounded-full border border-primary bg-primary text-white font-semibold cursor-pointer transition-colors">
+                        All ({{ kpi_num($broadcasts->count()) }})
+                    </button>
+                    <button type="button" data-bc-order-filter="with_orders"
+                            class="px-2.5 py-1 rounded-full border border-line bg-white text-muted hover:text-ink font-semibold cursor-pointer transition-colors">
+                        Has Orders ({{ kpi_num($bcWithOrders) }})
+                    </button>
+                    <button type="button" data-bc-order-filter="no_orders"
+                            class="px-2.5 py-1 rounded-full border border-line bg-white text-muted hover:text-ink font-semibold cursor-pointer transition-colors">
+                        0 Orders ({{ kpi_num($bcZeroOrders) }})
+                    </button>
+                </div>
+
+                <div class="relative">
+                    <x-icon name="search" class="size-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"/>
+                    <input id="bc-search" type="search" placeholder="Search broadcast or page…" aria-label="Search broadcasts" class="search-field w-52">
+                </div>
+
+                <a href="{{ route('export.broadcasts', $q()) }}" class="btn-ghost">
+                    <x-icon name="download" class="size-3.5"/> CSV
+                </a>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table id="bc-table" data-sortable data-active-segment="all" class="tbl">
+            <table id="bc-table" data-sortable data-active-segment="all" data-active-order-filter="all" class="tbl">
                 <thead>
                     <tr>
                         <th data-sort="text">Broadcast ↕</th>
@@ -124,7 +148,7 @@
                                 'blocked' => $b->blocked_count,
                                 'api_limit' => $b->api_limit_count,
                                 'failed_reason' => $b->failed_reason ?? config('kpi.failed_reason_label'),
-                                'errors' => $b->error_breakdown ?? [],
+                                'errors' => $b->failed > 0 ? ($b->error_breakdown ?? []) : [],
                                 'phone' => $b->phone_count,
                                 'lead_rate' => kpi_pct($b->lead_rate, 2),
                                 'orders' => $b->orders,
@@ -139,6 +163,7 @@
                             ];
                         @endphp
                         <tr data-bc-row data-sort-row data-segment="all"
+                            data-has-orders="{{ $b->total_orders > 0 ? '1' : '0' }}"
                             data-bc-detail='@json($drawerPayload)'
                             data-search="{{ strtolower($b->name.' '.$b->page_name.' '.$b->failed_reason.' '.$b->send_method) }}"
                             class="cursor-pointer">

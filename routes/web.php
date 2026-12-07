@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EodController;
 use App\Http\Controllers\InboxController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -20,6 +21,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/inbox', [InboxController::class, 'index'])->name('inbox');
     Route::post('/inbox/sync', [InboxController::class, 'syncNow'])->name('inbox.sync');
     Route::get('/orders', [DashboardController::class, 'orders'])->name('orders');
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+    Route::get('/reports/export', [ReportController::class, 'exportCsv'])->name('reports.export');
+    Route::get('/reports/pdf', [ReportController::class, 'downloadPdf'])->name('reports.pdf');
+    Route::post('/reports/sync-range', [ReportController::class, 'syncRange'])->name('reports.sync_range');
     Route::get('/eod', [EodController::class, 'show'])->name('eod');
     Route::post('/eod/submit', [EodController::class, 'submitMemberEod'])->name('eod.submit');
     Route::post('/eod/pdf', [EodController::class, 'downloadPdf'])->name('eod.pdf');

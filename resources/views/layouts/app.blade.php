@@ -15,7 +15,17 @@
         $tz = config('kpi.timezone');
         $today = now($tz)->toDateString();
         $yesterday = now($tz)->subDay()->toDateString();
+        $last7Start = now($tz)->subDays(6)->toDateString();
+        $last30Start = now($tz)->subDays(29)->toDateString();
+        $monthStart = now($tz)->startOfMonth()->toDateString();
         $navQuery = array_filter(['product' => $product ?? null, 'team' => $team ?? null, 'page' => $pageId, 'from' => $from, 'to' => $to], fn ($v) => $v !== null && $v !== '');
+        $reportNavQuery = array_filter([
+            'product' => $product ?? null,
+            'team' => $team ?? null,
+            'page' => $pageId ?? null,
+            'from' => isset($from, $to) && $from !== $to ? $from : null,
+            'to' => isset($from, $to) && $from !== $to ? $to : null,
+        ], fn ($v) => $v !== null && $v !== '');
         $preset = fn ($f, $t) => request()->fullUrlWithQuery(['from' => $f, 'to' => $t]);
         $isPreset = fn ($f, $t) => $from === $f && $to === $t;
         $authUser = auth()->user();
@@ -87,7 +97,7 @@
 
             {{-- Grouped Navigation --}}
             <div class="p-3 space-y-4 flex-1 overflow-y-auto">
-                {{-- 1. OVERVIEW -> Dashboard --}}
+                {{-- 1. OVERVIEW -> Dashboard & Monthly/KPI Report --}}
                 <div>
                     <div class="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Overview</div>
                     <nav class="space-y-0.5">
@@ -96,6 +106,13 @@
                             <x-icon name="grid" class="size-[17px] shrink-0 {{ $dActive ? 'text-primary' : 'text-slate-400' }}"/>
                             <span class="flex-1 truncate">Dashboard</span>
                             @if ($dActive)<span class="size-1.5 rounded-full bg-primary"></span>@endif
+                        </a>
+
+                        @php $repActive = request()->routeIs('reports'); @endphp
+                        <a href="{{ route('reports', $reportNavQuery) }}" class="{{ $repActive ? 'nav-item-active' : 'nav-item' }}">
+                            <x-icon name="chart" class="size-[17px] shrink-0 {{ $repActive ? 'text-primary' : 'text-slate-400' }}"/>
+                            <span class="flex-1 truncate">KPI Report (1M)</span>
+                            @if ($repActive)<span class="size-1.5 rounded-full bg-primary"></span>@endif
                         </a>
                     </nav>
                 </div>
@@ -378,34 +395,8 @@
                             </form>
                         @endif
 
-                        {{-- Date filter form --}}
-                        <form method="GET" action="{{ url()->current() }}" class="flex flex-wrap items-center gap-2">
-                            @foreach (request()->except(['from', 'to']) as $k => $v)
-                                <input type="hidden" name="{{ $k }}" value="{{ $v }}">
-                            @endforeach
-
-                            <div class="hidden sm:flex items-center gap-1.5 rounded-xl border border-line bg-slate-50/70 px-2.5 min-h-[36px] text-xs">
-                                <x-icon name="calendar" class="size-3.5 text-muted"/>
-                                <input type="date" name="from" value="{{ $from }}" aria-label="From date" class="bg-transparent num font-medium text-ink cursor-pointer focus:outline-none">
-                                <span class="text-slate-300">–</span>
-                                <input type="date" name="to" value="{{ $to }}" aria-label="To date" class="bg-transparent num font-medium text-ink cursor-pointer focus:outline-none">
-                                <button type="submit" class="ml-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer">Apply</button>
-                            </div>
-
-                            <div class="flex items-center rounded-xl bg-slate-100 p-0.5 text-xs border border-line">
-                                @foreach ([
-                                    ['Today', $today, $today],
-                                    ['Yesterday', $yesterday, $yesterday],
-                                    ['2D', $yesterday, $today],
-                                ] as [$label, $f, $t])
-                                    <a href="{{ $preset($f, $t) }}" @class([
-                                        'px-2.5 py-1 rounded-lg cursor-pointer transition-all duration-150 whitespace-nowrap',
-                                        'bg-white shadow-2xs font-semibold text-primary' => $isPreset($f, $t),
-                                        'text-muted hover:text-ink font-medium' => ! $isPreset($f, $t),
-                                    ])>{{ $label }}</a>
-                                @endforeach
-                            </div>
-                        </form>
+                        {{-- Date range picker (quick select + dual-month calendar) --}}
+                        <x-date-range-picker :from="$from" :to="$to"/>
                     </div>
 
                     <div class="flex items-center gap-2">

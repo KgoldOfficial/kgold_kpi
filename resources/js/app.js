@@ -79,7 +79,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 a.target === '_blank' ||
                 href.startsWith('#') ||
                 href.startsWith('javascript:') ||
-                href.includes('/export/')
+                href.includes('/export/') ||
+                href.includes('/reports/export') ||
+                href.includes('/reports/pdf')
             ) {
                 return;
             }
@@ -575,18 +577,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (fn) fn(resetPage);
     };
 
-    // 6) Broadcasts table search + segment filter pills
+    // 6) Broadcasts table search + segment filter + order conversion filter pills
     const filterBroadcasts = () => {
         const searchEl = document.getElementById('bc-search');
         const table = document.getElementById('bc-table');
         if (!table) return;
         const term = (searchEl?.value || '').trim().toLowerCase();
         const activeSeg = table.dataset.activeSegment || 'all';
+        const activeOrd = table.dataset.activeOrderFilter || 'all';
         let shown = 0;
         table.querySelectorAll('tbody tr[data-bc-row]').forEach((tr) => {
             const matchSeg = activeSeg === 'all' || tr.dataset.segment === activeSeg;
+            const matchOrd = activeOrd === 'all'
+                || (activeOrd === 'with_orders' && tr.dataset.hasOrders === '1')
+                || (activeOrd === 'no_orders' && tr.dataset.hasOrders === '0');
             const matchText = !term || (tr.dataset.search || '').includes(term);
-            const visible = matchSeg && matchText;
+            const visible = matchSeg && matchOrd && matchText;
             tr.dataset.filteredOut = visible ? '0' : '1';
             tr.classList.toggle('hidden', !visible);
             if (visible) shown++;
@@ -613,28 +619,302 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 7) Generic instant search for Sequences, Orders, Active Pages, Assign Pages, and Page Picker
-    document.querySelectorAll('[data-table-search]').forEach((input) => {
-        const targetId = input.dataset.tableSearch;
+    document.querySelectorAll('[data-bc-order-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const table = document.getElementById('bc-table');
+            if (!table) return;
+            table.dataset.activeOrderFilter = btn.dataset.bcOrderFilter || 'all';
+            document.querySelectorAll('[data-bc-order-filter]').forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle('bg-primary', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('border-primary', active);
+                b.classList.toggle('bg-white', !active);
+                b.classList.toggle('text-muted', !active);
+                b.classList.toggle('border-line', !active);
+            });
+            filterBroadcasts();
+        });
+    });
+
+    // 7) Generic instant search + order quick-filter for Sequences, Orders, Report tables, Active Pages, Assign Pages, and Page Picker
+    const applyGenericTableFilter = (targetId) => {
         const target = document.getElementById(targetId);
         if (!target) return;
-        input.addEventListener('input', () => {
-            const term = input.value.trim().toLowerCase();
-            target.querySelectorAll('[data-search-item]').forEach((item) => {
-                if (!term) {
-                    item.dataset.filteredOut = '0';
-                    item.classList.remove('hidden');
-                    return;
-                }
+        const input = document.querySelector(`[data-table-search="${targetId}"]`);
+        const term = (input?.value || '').trim().toLowerCase();
+        const activeOrd = target.dataset.activeOrderFilter || 'all';
+
+        target.querySelectorAll('[data-search-item]').forEach((item) => {
+            const matchOrd = activeOrd === 'all'
+                || (activeOrd === 'with_orders' && item.dataset.hasOrders === '1')
+                || (activeOrd === 'no_orders' && item.dataset.hasOrders === '0');
+
+            let matchText = true;
+            if (term) {
                 let hay = item.dataset.search || '';
                 item.querySelectorAll('input[type="text"]').forEach((ti) => {
                     if (ti.value) hay += ' ' + ti.value.toLowerCase();
                 });
-                const ok = hay.includes(term);
-                item.dataset.filteredOut = ok ? '0' : '1';
-                item.classList.toggle('hidden', !ok);
+                matchText = hay.includes(term);
+            }
+
+            const ok = matchOrd && matchText;
+            item.dataset.filteredOut = ok ? '0' : '1';
+            item.classList.toggle('hidden', !ok);
+        });
+        refreshTablePager(targetId, true);
+    };
+
+    document.querySelectorAll('[data-table-search]').forEach((input) => {
+        const targetId = input.dataset.tableSearch;
+        if (!document.getElementById(targetId)) return;
+        input.addEventListener('input', () => applyGenericTableFilter(targetId));
+    });
+
+    document.querySelectorAll('[data-seq-order-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const table = document.getElementById('seq-table');
+            if (!table) return;
+            table.dataset.activeOrderFilter = btn.dataset.seqOrderFilter || 'all';
+            document.querySelectorAll('[data-seq-order-filter]').forEach((b) => {
+                const active = b === btn;
+                b.classList.toggle('bg-primary', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('border-primary', active);
+                b.classList.toggle('bg-white', !active);
+                b.classList.toggle('text-muted', !active);
+                b.classList.toggle('border-line', !active);
             });
-            refreshTablePager(targetId, true);
+            applyGenericTableFilter('seq-table');
+        });
+    });
+
+    // 7b) Monthly & Conversion KPI Report tab switcher (/reports)
+    const reportWorkspace = document.getElementById('report-tabs-workspace');
+    if (reportWorkspace) {
+        reportWorkspace.querySelectorAll('[data-report-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.reportTab || 'overview';
+                reportWorkspace.querySelectorAll('[data-report-pane]').forEach((pane) => {
+                    pane.classList.toggle('hidden', pane.dataset.reportPane !== tab);
+                });
+                reportWorkspace.querySelectorAll('[data-report-tab]').forEach((b) => {
+                    const active = b === btn;
+                    b.classList.toggle('bg-primary', active);
+                    b.classList.toggle('text-white', active);
+                    b.classList.toggle('font-semibold', active);
+                    b.classList.toggle('shadow-2xs', active);
+                    b.classList.toggle('bg-white', !active);
+                    b.classList.toggle('border', !active);
+                    b.classList.toggle('border-line', !active);
+                    b.classList.toggle('text-muted', !active);
+                    b.classList.toggle('font-medium', !active);
+                });
+                try {
+                    const u = new URL(window.location.href);
+                    if (tab === 'overview') {
+                        u.searchParams.delete('tab');
+                    } else {
+                        u.searchParams.set('tab', tab);
+                    }
+                    window.history.replaceState({}, '', u.toString());
+                } catch {}
+            });
+        });
+    }
+
+    // 7c) Date Range Picker (quick select + dual-month calendar) — [data-drp]
+    const DRP_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const DRP_MON = DRP_MONTHS.map((m) => m.slice(0, 3));
+    const DRP_DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+    const drpPad = (n) => String(n).padStart(2, '0');
+    const drpKey = (y, m, d) => `${y}-${drpPad(m + 1)}-${drpPad(d)}`;
+    const drpParse = (s) => {
+        const [y, m, d] = String(s).split('-').map(Number);
+        return { y, m: m - 1, d };
+    };
+    const drpFmt = (s) => {
+        const p = drpParse(s);
+        return `${DRP_MON[p.m]} ${p.d}, ${p.y}`;
+    };
+    const drpDays = (a, b) => {
+        const pa = drpParse(a);
+        const pb = drpParse(b);
+        return Math.round((Date.UTC(pb.y, pb.m, pb.d) - Date.UTC(pa.y, pa.m, pa.d)) / 864e5) + 1;
+    };
+    const drpGoTo = (from, to) => {
+        const u = new URL(window.location.href);
+        u.searchParams.set('from', from);
+        u.searchParams.set('to', to);
+        u.searchParams.delete('month');
+        startTopProgress();
+        window.location.href = u.toString();
+    };
+
+    const drpRoots = Array.from(document.querySelectorAll('[data-drp]'));
+    drpRoots.forEach((root) => {
+        const toggleBtn = root.querySelector('[data-drp-toggle]');
+        const panel = root.querySelector('[data-drp-panel]');
+        const chevron = root.querySelector('[data-drp-chevron]');
+        const calWrap = root.querySelector('[data-drp-calendars]');
+        const summary = root.querySelector('[data-drp-summary]');
+        const applyBtn = root.querySelector('[data-drp-apply]');
+        const today = root.dataset.today;
+        const todayP = drpParse(today);
+
+        const state = { start: root.dataset.from, end: root.dataset.to, hover: null, viewY: 0, viewM: 0 };
+        const resetView = () => {
+            state.start = root.dataset.from;
+            state.end = root.dataset.to;
+            state.hover = null;
+            const e = drpParse(state.end);
+            // Right calendar shows the "to" month; left shows the month before it
+            const left = new Date(Date.UTC(e.y, e.m - 1, 1));
+            state.viewY = left.getUTCFullYear();
+            state.viewM = left.getUTCMonth();
+        };
+
+        const renderMonth = (y, m, navSide) => {
+            const firstDow = new Date(Date.UTC(y, m, 1)).getUTCDay();
+            const dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+            const prevDim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+            let lo = state.start;
+            let hi = state.end || state.hover || state.start;
+            if (lo && hi && hi < lo) [lo, hi] = [hi, lo];
+
+            const nextDisabled = y > todayP.y || (y === todayP.y && m >= todayP.m);
+            const navBtn = (dir, label, disabled) => `<button type="button" data-drp-nav="${dir}" aria-label="${dir < 0 ? 'Previous' : 'Next'} month"
+                class="size-7 grid place-items-center rounded-lg text-muted hover:bg-slate-100 hover:text-ink cursor-pointer disabled:opacity-30 disabled:pointer-events-none" ${disabled ? 'disabled' : ''}>${label}</button>`;
+
+            let html = '<div>';
+            html += '<div class="flex items-center justify-between mb-2">';
+            html += navSide === 'left' ? navBtn(-1, '‹', false) : '<span class="size-7"></span>';
+            html += `<span class="text-sm font-semibold text-ink">${DRP_MONTHS[m]} ${y}</span>`;
+            html += navSide === 'right' ? navBtn(1, '›', nextDisabled) : '<span class="size-7"></span>';
+            html += '</div>';
+            html += '<div class="grid grid-cols-7 gap-y-1 text-center">';
+            DRP_DOW.forEach((d) => {
+                html += `<div class="text-[10px] font-semibold text-slate-400 py-1">${d}</div>`;
+            });
+
+            const cells = [];
+            for (let i = 0; i < firstDow; i++) cells.push({ d: prevDim - firstDow + 1 + i, outside: true });
+            for (let d = 1; d <= dim; d++) cells.push({ d, outside: false, k: drpKey(y, m, d) });
+            let trail = 1;
+            while (cells.length % 7 !== 0) cells.push({ d: trail++, outside: true });
+
+            cells.forEach((c) => {
+                if (c.outside) {
+                    html += `<div class="h-8 grid place-items-center text-xs text-slate-300 num">${c.d}</div>`;
+                    return;
+                }
+                const isFuture = c.k > today;
+                const isEdge = c.k === lo || c.k === hi;
+                const inRange = lo && hi && c.k > lo && c.k < hi;
+                let cls = 'h-8 w-full grid place-items-center text-xs num rounded-lg transition-colors';
+                if (isFuture) {
+                    cls += ' text-slate-300 cursor-not-allowed';
+                } else if (isEdge) {
+                    cls += ' bg-primary text-white font-semibold cursor-pointer';
+                } else if (inRange) {
+                    cls += ' bg-primary-soft text-primary font-medium rounded-none cursor-pointer';
+                } else if (c.k === today) {
+                    cls += ' ring-1 ring-primary/40 text-primary font-semibold cursor-pointer hover:bg-slate-100';
+                } else {
+                    cls += ' text-ink font-medium cursor-pointer hover:bg-slate-100';
+                }
+                html += isFuture
+                    ? `<div class="${cls}">${c.d}</div>`
+                    : `<button type="button" data-day="${c.k}" class="${cls}">${c.d}</button>`;
+            });
+            html += '</div></div>';
+            return html;
+        };
+
+        const render = () => {
+            const right = new Date(Date.UTC(state.viewY, state.viewM + 1, 1));
+            calWrap.innerHTML = renderMonth(state.viewY, state.viewM, 'left')
+                + renderMonth(right.getUTCFullYear(), right.getUTCMonth(), 'right');
+
+            if (state.start && state.end) {
+                const n = drpDays(state.start, state.end);
+                summary.textContent = state.start === state.end
+                    ? `${drpFmt(state.start)} · 1 day`
+                    : `${drpFmt(state.start)} – ${drpFmt(state.end)} · ${n} days`;
+            } else if (state.start) {
+                summary.textContent = `${drpFmt(state.start)} – select end date`;
+            }
+            if (applyBtn) applyBtn.disabled = !state.start;
+        };
+
+        const setOpen = (open) => {
+            panel.classList.toggle('hidden', !open);
+            chevron?.classList.toggle('rotate-180', open);
+            toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) {
+                drpRoots.forEach((other) => {
+                    if (other !== root) other.dispatchEvent(new CustomEvent('drp:close'));
+                });
+                resetView();
+                render();
+            }
+        };
+
+        root.addEventListener('drp:close', () => setOpen(false));
+        toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setOpen(panel.classList.contains('hidden'));
+        });
+        document.addEventListener('click', (e) => {
+            if (!root.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') setOpen(false);
+        });
+
+        calWrap.addEventListener('click', (e) => {
+            const nav = e.target.closest('[data-drp-nav]');
+            if (nav) {
+                const next = new Date(Date.UTC(state.viewY, state.viewM + Number(nav.dataset.drpNav), 1));
+                state.viewY = next.getUTCFullYear();
+                state.viewM = next.getUTCMonth();
+                render();
+                return;
+            }
+            const day = e.target.closest('[data-day]');
+            if (!day) return;
+            const k = day.dataset.day;
+            if (!state.start || state.end) {
+                state.start = k;
+                state.end = null;
+            } else if (k < state.start) {
+                state.end = state.start;
+                state.start = k;
+            } else {
+                state.end = k;
+            }
+            state.hover = null;
+            render();
+        });
+
+        calWrap.addEventListener('mouseover', (e) => {
+            if (!state.start || state.end) return;
+            const day = e.target.closest('[data-day]');
+            const k = day?.dataset.day || null;
+            if (k === state.hover) return;
+            state.hover = k;
+            render();
+        });
+
+        root.querySelectorAll('[data-drp-preset]').forEach((btn) => {
+            btn.addEventListener('click', () => drpGoTo(btn.dataset.from, btn.dataset.to));
+        });
+        root.querySelector('[data-drp-cancel]')?.addEventListener('click', () => setOpen(false));
+        applyBtn?.addEventListener('click', () => {
+            if (!state.start) return;
+            drpGoTo(state.start, state.end || state.start);
         });
     });
 

@@ -5,10 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Broadcast;
 use App\Models\Page;
 use App\Models\PosOrder;
+use App\Models\PosShop;
+use App\Models\Sequence;
 use App\Models\SyncRun;
+use App\Models\User;
 use App\Services\KpiReport;
+use App\Services\PosClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -21,10 +26,15 @@ class DashboardController extends Controller
             ->orderBy('pages.id');
     }
 
-    private function baseContext(Request $request): array
+    public function resolveContext(Request $request, ?string $defaultFrom = null, ?string $defaultTo = null): array
+    {
+        return $this->baseContext($request, $defaultFrom, $defaultTo);
+    }
+
+    private function baseContext(Request $request, ?string $defaultFrom = null, ?string $defaultTo = null): array
     {
         $tz = config('kpi.timezone');
-        /** @var \App\Models\User|null $me */
+        /** @var User|null $me */
         $me = $request->user();
         $isAdmin = ! $me || $me->isAdmin();
 
@@ -58,8 +68,12 @@ class DashboardController extends Controller
         if ($pageId !== 'all' && ! $pages->contains('fb_page_id', $pageId)) {
             $pageId = 'all';
         }
-        $from = $request->input('from', now($tz)->toDateString());
-        $to = $request->input('to', $from);
+        $todayStr = now($tz)->toDateString();
+        $from = (string) $request->input('from', $defaultFrom ?? $todayStr);
+        $to = (string) $request->input('to', $defaultTo ?? $from);
+        if ($from > $to) {
+            [$from, $to] = [$to, $from];
+        }
 
         $report = new KpiReport($pageId, $from, $to, $pages);
         $ids = array_map('strval', $report->pageIds);
@@ -145,7 +159,7 @@ class DashboardController extends Controller
                 'sales' => $sales,
                 'pageBreakdown' => $report->pageBreakdown($shared['pages']),
                 'broadcasts' => $broadcasts,
-                'sequencesCount' => ! empty($ids) ? \App\Models\Sequence::whereIn('page_id', $ids)->where('published_steps', '>', 0)->count() : 0,
+                'sequencesCount' => ! empty($ids) ? Sequence::whereIn('page_id', $ids)->where('published_steps', '>', 0)->count() : 0,
                 'ai' => $report->botcakeAi(),
                 'timeline' => $report->timeline(),
                 'comparison' => $report->comparison($shared['dataSince'], $sales, $broadcasts),
@@ -239,17 +253,17 @@ class DashboardController extends Controller
 
         $posShops = collect();
         try {
-            $posShops = Cache::remember('kpi:pos_shops_list', 900, fn () => \App\Models\PosShop::where('active', true)->orderBy('id')->get());
+            $posShops = Cache::remember('kpi:pos_shops_list', 900, fn () => PosShop::where('active', true)->orderBy('id')->get());
         } catch (\Throwable) {
         }
 
-        $teamAccounts = \App\Models\User::where('is_active', true)
+        $teamAccounts = User::where('is_active', true)
             ->orderByRaw("case when role = 'member' then 0 else 1 end")
             ->orderBy('name')
             ->get(['id', 'name', 'email', 'role']);
 
         $pageAssigneeIds = [];
-        foreach (\Illuminate\Support\Facades\DB::table('page_user')->get(['page_id', 'user_id']) as $pu) {
+        foreach (DB::table('page_user')->get(['page_id', 'user_id']) as $pu) {
             $pageAssigneeIds[(int) $pu->page_id][] = (int) $pu->user_id;
         }
 
@@ -285,7 +299,7 @@ class DashboardController extends Controller
             }
             $sname = trim((string) ($s['name'] ?? "Shop {$sid}"));
             $pList = $s['pages'] ?? [];
-            \App\Models\PosShop::updateOrCreate(
+            PosShop::updateOrCreate(
                 ['shop_id' => $sid],
                 [
                     'name' => $sname,
@@ -313,19 +327,19 @@ class DashboardController extends Controller
             }
         }
 
-        \App\Services\PosClient::directory(true);
+        PosClient::directory(true);
         Cache::flush();
         $this->triggerBackgroundSync();
 
         return back()->with('status', 'Connected POS Shop: '.implode(', ', $savedNames).'. Background sync started!');
     }
 
-    public function deletePosShop(Request $request, \App\Models\PosShop $posShop)
+    public function deletePosShop(Request $request, PosShop $posShop)
     {
         abort_unless($request->user()?->isAdmin(), 403);
         $name = $posShop->name;
         $posShop->delete();
-        \App\Services\PosClient::directory(true);
+        PosClient::directory(true);
         Cache::flush();
 
         return back()->with('status', "Removed POS Shop \"{$name}\".");
@@ -353,7 +367,7 @@ class DashboardController extends Controller
 
         $name = trim((string) $request->input('name'));
         if ($name === '') {
-            $posDir = \App\Services\PosClient::directory();
+            $posDir = PosClient::directory();
             if (! empty($posDir['id_'.$fbPageId]['page_name'])) {
                 $name = $posDir['id_'.$fbPageId]['page_name'];
             }
@@ -562,7 +576,7 @@ class DashboardController extends Controller
 
         // 1) Fetch POS shop page directory across ALL connected POS shops (KGOLD MAIN + KGOLD - HERBAL + future shops)
         $posNames = [];
-        foreach (\App\Services\PosClient::directory(true) as $k => $entry) {
+        foreach (PosClient::directory(true) as $k => $entry) {
             if (! empty($entry['page_name'])) {
                 $posNames[$k] = $entry['page_name'];
             }
@@ -802,7 +816,7 @@ class DashboardController extends Controller
         }
 
         if ($assignUserId > 0 && ! empty($importedDbIds)) {
-            $assignee = \App\Models\User::find($assignUserId);
+            $assignee = User::find($assignUserId);
             if ($assignee) {
                 $assignee->pages()->syncWithoutDetaching($importedDbIds);
             }
