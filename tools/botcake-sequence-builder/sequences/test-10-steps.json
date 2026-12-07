@@ -1,0 +1,160 @@
+{
+  "adspowerProfile": "Ange Kgb",
+  "adspowerUserId": "k1cnm3ol",
+  "pageName": "Lunas Herbal Coffee",
+  "pageId": "803407742859462",
+  "sequenceName": "TEST - Automation Sequence",
+  "publishSteps": false,
+  "steps": [
+    {
+      "name": "Test Message 1",
+      "delayUnit": "immediate",
+      "delayValue": 0,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #1 — Automated test message (Within 24 hour window)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #1", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 2",
+      "delayUnit": "minute",
+      "delayValue": 5,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #2 — Automated test message (After 5 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #2", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 3",
+      "delayUnit": "minute",
+      "delayValue": 10,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #3 — Automated test message (After 10 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #3", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 4",
+      "delayUnit": "minute",
+      "delayValue": 15,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #4 — Automated test message (After 15 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #4", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 5",
+      "delayUnit": "minute",
+      "delayValue": 20,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #5 — Automated test message (After 20 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #5", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 6",
+      "delayUnit": "minute",
+      "delayValue": 25,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #6 — Automated test message (After 25 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #6", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 7",
+      "delayUnit": "minute",
+      "delayValue": 30,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #7 — Automated test message (After 30 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #7", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 8",
+      "delayUnit": "minute",
+      "delayValue": 35,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #8 — Automated test message (After 35 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #8", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 9",
+      "delayUnit": "minute",
+      "delayValue": 40,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #9 — Automated test message (After 40 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #9", "url": "https://example.com" }]
+        }
+      ]
+    },
+    {
+      "name": "Test Message 10",
+      "delayUnit": "minute",
+      "delayValue": 45,
+      "cards": [
+        { "type": "image", "file": "C:\\Users\\Admin\\Downloads\\qr-code.png" },
+        { "type": "text", "text": "🧪 TEST Sequence Message #10 — Automated test message (After 45 minutes)." },
+        { "type": "video", "file": "C:\\Users\\Admin\\Downloads\\snaptik_7637397489972202773_v3.mp4" },
+        {
+          "type": "image",
+          "file": "C:\\Users\\Admin\\Downloads\\qr-code (1).png",
+          "buttons": [{ "type": "url", "title": "Test Button #10", "url": "https://example.com" }]
+        }
+      ]
+    }
+  ]
+}

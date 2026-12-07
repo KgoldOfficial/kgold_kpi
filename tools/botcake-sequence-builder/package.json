@@ -1,0 +1,10 @@
+{
+  "name": "botcake-sequence-builder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Playwright automation to build Botcake Messenger sequences from JSON configs.",
+  "dependencies": {
+    "playwright-core": "^1.52.0"
+  }
+}

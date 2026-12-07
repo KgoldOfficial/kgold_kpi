@@ -1,0 +1,816 @@
+{
+  "adspowerProfile": "Jules kgb",
+  "adspowerUserId": "k1h3y5n9",
+  "pageName": "Machete Lakas Capsule",
+  "pageId": "675225955684938",
+  "sequenceName": "test",
+  "publishSteps": false,
+  "steps": [
+    {
+      "name": "#00 FIRST MESSAGE",
+      "delayUnit": "immediate",
+      "delayValue": 0,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Hi Boss! 👋 Salamat sa pag-message sa MACHETE GOLD CAPSULE.\n\nAlam naming maraming peke at hindi rehistradong produkto online. Kaya bago ang lahat, ito ang FDA registration namin 👇 I-scan mo ang QR at makikita mo mismo ang record sa FDA portal.\n\n🔸 FDA Reg. No. FR-4000014557073\n🔸 Tongkat Ali + Ginseng Extract + Maca Root Extract\n🔸 Pinoy brand, K Gold Beauty, since 2018\n\n🎁 PROMO:\n⭐ PINAKA-SULIT: 20 caps + 14 FREE patches, ₱899\n10 caps + 7 FREE patches, ₱499\n\n✅ COD, bayad pag hawak mo na\n✅ Plain packaging, walang makakaalam\n✅ [Libreng shipping, kung totoo]\n\n⏰ Orders bago [3PM], naipapadala NGAYONG araw.\n\n📝 I-tap ang package o i-type:\nPangalan:\nNumber:\nAddress:"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "FDA Trust Card (white).png"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#01 EMOTION",
+      "delayUnit": "minute",
+      "delayValue": 5,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Boss, alam naming hindi madaling pag-usapan 'to. Kaya dito sa chat, walang judgment. Tanong lang, sagot lang. 🙏"
+        }
+      ]
+    },
+    {
+      "name": "#02 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 10,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Plain pouch po ang dating, walang nakasulat na \"Machete\" sa labas. Kahit ang rider, hindi malalaman ang laman. 🤫"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Photo ng aktuwal na package (sarado)"
+        }
+      ]
+    },
+    {
+      "name": "#03 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 15,
+      "cards": [
+        {
+          "type": "text",
+          "text": "I-check mo muna kami bago ka bumili 👇\nI-type ang FR-4000014557073 sa verification.fda.gov.ph. Lalabas ang pangalan ng kumpanya namin."
+        }
+      ]
+    },
+    {
+      "name": "#04 VALUE",
+      "delayUnit": "minute",
+      "delayValue": 20,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ano ang laman ng bawat capsule? Tatlo lang, walang tinatago:\n🌿 Tongkat Ali\n🌿 Ginseng Extract\n🌿 Maca Root Extract\n'Yan mismo ang nakarehistro sa FDA."
+        }
+      ]
+    },
+    {
+      "name": "#05 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 25,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Hindi kami ang nagsabi nito, boss. Galing 'yan sa totoong buyer sa Shopee 👇"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Totoong Shopee review screenshot (naka-blur ang pangalan) #1"
+        }
+      ]
+    },
+    {
+      "name": "#06 EMOTION",
+      "delayUnit": "minute",
+      "delayValue": 30,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Hindi lang ito para sa'yo, boss. Para rin 'to sa inyong dalawa ni misis. ❤️"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Couple comedy image (\"Hindi susuko, hindi papayag\"), naka-damit"
+        }
+      ]
+    },
+    {
+      "name": "#07 OFFER",
+      "delayUnit": "minute",
+      "delayValue": 35,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Pinaka-pinipili ng mga suki 👇\n⭐ 20 caps + 14 FREE patches, ₱899\nMga ₱45 lang kada capsule, kumpara sa ₱50 kada capsule sa 10-cap pack."
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#08 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 40,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Pinoy brand po kami, boss. Nagsimula ang K Gold Beauty noong 2018 sa kusina ng bahay namin. Ngayon, may sarili na kaming team at bodega. 🇵🇭"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Photo ng team o bodega"
+        }
+      ]
+    },
+    {
+      "name": "#09 CLOSE",
+      "delayUnit": "minute",
+      "delayValue": 45,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Para mabilis, boss: i-type lang ang Pangalan / Number / Address. Kami na ang bahala sa iba. ✅"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#10 VALUE",
+      "delayUnit": "minute",
+      "delayValue": 50,
+      "cards": [
+        {
+          "type": "text",
+          "text": "COD po 'to. Wala kang babayaran ngayon. Bayad lang pag hawak mo na ang parcel. 📦"
+        }
+      ]
+    },
+    {
+      "name": "#11 EMOTION",
+      "delayUnit": "minute",
+      "delayValue": 55,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ilang beses mo na bang sinabi sa sarili mo na \"bukas na lang\"? 🤔 Maliit na hakbang lang 'to, boss."
+        }
+      ]
+    },
+    {
+      "name": "#12 TRUST",
+      "delayUnit": "hour",
+      "delayValue": 1,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Isa pa galing sa totoong customer 👇"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Totoong Shopee review screenshot (naka-blur ang pangalan) #2"
+        }
+      ]
+    },
+    {
+      "name": "#13 FOMO",
+      "delayUnit": "minute",
+      "delayValue": 65,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Orders bago [3PM], naipapadala NGAYONG araw. Lampas diyan, bukas na ang alis. ⏰"
+        }
+      ]
+    },
+    {
+      "name": "#14 VALUE",
+      "delayUnit": "minute",
+      "delayValue": 70,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Bakit may patches? LIBRE 'yan, boss 🎁\n7 patches sa ₱499, 14 patches sa ₱899. Dagdag value, walang dagdag bayad."
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Photo ng patches"
+        }
+      ]
+    },
+    {
+      "name": "#15 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 75,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Madalas itanong: \"Legit ba 'to?\" 👉 I-scan mo ang QR sa card na pinadala namin. Diretso ka sa FDA record, hindi sa website namin. ✅"
+        }
+      ]
+    },
+    {
+      "name": "#16 EMOTION",
+      "delayUnit": "minute",
+      "delayValue": 80,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Hindi mo kailangang sabihin kahit kanino, boss. Sa inyo lang ni misis 'to. 🤫"
+        }
+      ]
+    },
+    {
+      "name": "#17 OFFER",
+      "delayUnit": "minute",
+      "delayValue": 85,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Quick recap, boss:\n⭐ 20 caps + 14 patches, ₱899\n10 caps + 7 patches, ₱499\nCOD · Plain packaging"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#18 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 90,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ilan lang po ito sa mga naipadala namin kaninang umaga 📦 Hindi ka nag-iisa."
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Parcel/waybill collage ngayong araw (blur ang names)"
+        }
+      ]
+    },
+    {
+      "name": "#19 VALUE",
+      "delayUnit": "minute",
+      "delayValue": 95,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Paano inumin? [Eksaktong direksyon mula sa label]. Simple lang. 👍"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Photo ng likod ng pouch (label)"
+        }
+      ]
+    },
+    {
+      "name": "#20 EMOTION",
+      "delayUnit": "minute",
+      "delayValue": 100,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Isipin mo si misis na nakangiti ulit. 😊 Diyan nagsisimula, boss."
+        }
+      ]
+    },
+    {
+      "name": "#21 FOMO",
+      "delayUnit": "minute",
+      "delayValue": 105,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ngayong araw, [X] na ang nag-order ng 20-cap pack. 🔥"
+        }
+      ]
+    },
+    {
+      "name": "#22 CLOSE",
+      "delayUnit": "minute",
+      "delayValue": 110,
+      "cards": [
+        {
+          "type": "text",
+          "text": "May tanong ka pa ba, boss? Reply lang. Totoong tao ang sasagot dito. 👋"
+        }
+      ]
+    },
+    {
+      "name": "#23 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 115,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Galing ulit sa totoong buyer 👇"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Totoong Shopee review screenshot (naka-blur ang pangalan) #3"
+        }
+      ]
+    },
+    {
+      "name": "#24 CLOSE",
+      "delayUnit": "hour",
+      "delayValue": 2,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Kung ready ka na, i-tap lang ang ⭐ ₱899 at kami na ang bahala. 💪"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#25 EMOTION",
+      "delayUnit": "minute",
+      "delayValue": 150,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Boss, okay lang kung busy ka. Nandito lang kami pag handa ka na. 🙏"
+        }
+      ]
+    },
+    {
+      "name": "#26 TRUST",
+      "delayUnit": "hour",
+      "delayValue": 3,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Si Kuya [Name], [trabaho], [lugar]: \"[totoong quote]\" 💪"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Photo ni Kuya (may consent)"
+        }
+      ]
+    },
+    {
+      "name": "#27 VALUE",
+      "delayUnit": "minute",
+      "delayValue": 210,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Sulit math, boss: ₱899 ÷ 20 = mga ₱45 kada capsule. Mas mura pa sa isang energy drink. 😄"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#28 FOMO",
+      "delayUnit": "hour",
+      "delayValue": 4,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ilang oras na lang bago ang [3PM] cut-off. Gusto mo bang makasama sa padala ngayong araw? ⏰"
+        }
+      ]
+    },
+    {
+      "name": "#29 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 270,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Hindi lang kami sa chat. Nasa [Shopee / Lazada / TikTok Shop] din kami: iisang produkto, iisang FDA number."
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Screenshot ng shop page"
+        }
+      ]
+    },
+    {
+      "name": "#30 OBJECTION",
+      "delayUnit": "hour",
+      "delayValue": 5,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Food supplement po ito, hindi gamot. Kung may iniinom kang maintenance o may kondisyon ka sa puso o presyon, magtanong muna sa doktor mo. Mas gusto naming safe ka. 🩺"
+        }
+      ]
+    },
+    {
+      "name": "#31 OFFER",
+      "delayUnit": "minute",
+      "delayValue": 330,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Gusto mo munang subukan? 10 caps + 7 FREE patches, ₱499. Panimula lang. 👍"
+        }
+      ],
+      "quickReplies": [
+        "10 caps – ₱499",
+        "⭐ 20 caps – ₱899"
+      ]
+    },
+    {
+      "name": "#32 EMOTION",
+      "delayUnit": "hour",
+      "delayValue": 6,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Hindi kahinaan ang humingi ng tulong, boss. Mas lalaki ang umaaksyon. 💪"
+        }
+      ]
+    },
+    {
+      "name": "#33 TRUST",
+      "delayUnit": "minute",
+      "delayValue": 390,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Isa pa galing sa totoong buyer 👇"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Totoong Shopee review screenshot (naka-blur ang pangalan) #4"
+        }
+      ]
+    },
+    {
+      "name": "#34 CLOSE",
+      "delayUnit": "hour",
+      "delayValue": 7,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ready ka na, boss? Pangalan / Number / Address lang. ₱899 o ₱499, ikaw ang bahala. ✅"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#35 DOWNSELL",
+      "delayUnit": "hour",
+      "delayValue": 8,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Boss, para sa gustong mag-try muna: may STARTER PACK kami, 5 caps sa ₱349. Walang patches, pero pang-subok. 👌"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499",
+        "5 caps – ₱349"
+      ]
+    },
+    {
+      "name": "#36 TRUST",
+      "delayUnit": "hour",
+      "delayValue": 9,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Paalala lang: plain pouch, COD, at walang bayad hangga't hindi dumarating sa'yo. 📦"
+        }
+      ]
+    },
+    {
+      "name": "#37 EMOTION",
+      "delayUnit": "hour",
+      "delayValue": 10,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Kumusta, boss? 😊 Hindi kami mangungulit. Gusto lang naming malaman kung may tanong ka pa."
+        }
+      ]
+    },
+    {
+      "name": "#38 VALUE",
+      "delayUnit": "hour",
+      "delayValue": 11,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Bakit Tongkat Ali, Ginseng at Maca? Matagal na silang bahagi ng tradisyonal na gamit ng mga lalaki sa Asya at South America. Pinagsama namin sa isang capsule. 🌿"
+        }
+      ]
+    },
+    {
+      "name": "#39 FOMO",
+      "delayUnit": "hour",
+      "delayValue": 12,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Bagong batch ng padala sa susunod na alis. Isasama ka ba namin? 📦"
+        }
+      ]
+    },
+    {
+      "name": "#40 TRUST",
+      "delayUnit": "hour",
+      "delayValue": 13,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Para sa nag-aalinlangan pa: ito ulit ang FDA record namin 👇 I-scan mo mismo."
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "FDA Trust Card (white).png"
+        }
+      ]
+    },
+    {
+      "name": "#41 OFFER",
+      "delayUnit": "hour",
+      "delayValue": 14,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Lahat ng package, boss:\n⭐ 20 caps + 14 patches, ₱899\n10 caps + 7 patches, ₱499\n5 caps starter, ₱349"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499",
+        "5 caps – ₱349"
+      ]
+    },
+    {
+      "name": "#42 EMOTION",
+      "delayUnit": "hour",
+      "delayValue": 15,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Kung nahihiya kang magtanong, okay lang. Kahit \"ano po\" lang ang i-reply mo, kami na ang magpapaliwanag. 🙂"
+        }
+      ]
+    },
+    {
+      "name": "#43 TRUST",
+      "delayUnit": "hour",
+      "delayValue": 16,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Galing ulit sa totoong buyer 👇"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Totoong Shopee review screenshot (naka-blur ang pangalan) #5"
+        }
+      ]
+    },
+    {
+      "name": "#44 CLOSE",
+      "delayUnit": "hour",
+      "delayValue": 17,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Boss, i-reserve na ba namin ang ⭐ 20-cap pack para sa'yo?"
+        }
+      ],
+      "quickReplies": [
+        "Oo, ₱899",
+        "₱499 muna",
+        "₱349 starter"
+      ]
+    },
+    {
+      "name": "#45 VALUE",
+      "delayUnit": "hour",
+      "delayValue": 18,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ang 14 patches sa ₱899 pack, LIBRE. Kung bibilhin nang hiwalay, [₱X] 'yan. 🎁"
+        }
+      ]
+    },
+    {
+      "name": "#46 EMOTION",
+      "delayUnit": "hour",
+      "delayValue": 19,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ang pinakamahal ay hindi ang ₱899, boss. Ang pinakamahal ay isa pang gabing nahihiya ka."
+        }
+      ]
+    },
+    {
+      "name": "#47 TRUST",
+      "delayUnit": "hour",
+      "delayValue": 20,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Mga naipadala ngayong araw 📦 Isa ka na lang ang kulang. 😉"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Parcel collage ngayong araw (blur ang names)"
+        }
+      ]
+    },
+    {
+      "name": "#48 FOMO",
+      "delayUnit": "hour",
+      "delayValue": 21,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Malapit na ang [3PM] cut-off para sa padala ngayong araw. ⏰"
+        }
+      ]
+    },
+    {
+      "name": "#49 OFFER",
+      "delayUnit": "hour",
+      "delayValue": 22,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Pili ka lang, boss:\n⭐ ₱899 = 20 caps + 14 patches\n₱499 = 10 caps + 7 patches\n₱349 = 5 caps"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499",
+        "5 caps – ₱349"
+      ]
+    },
+    {
+      "name": "#50 CLOSE",
+      "delayUnit": "hour",
+      "delayValue": 23,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Huling paalala ngayong araw, boss. Pangalan / Number / Address lang. ✅"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#51 EMOTION",
+      "delayUnit": "hour",
+      "delayValue": 24,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Isang araw na, boss. Nandito pa rin kami. 🙏"
+        }
+      ]
+    },
+    {
+      "name": "#52 TRUST",
+      "delayUnit": "hour",
+      "delayValue": 25,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Galing ulit sa totoong buyer 👇"
+        },
+        {
+          "type": "image",
+          "file": null,
+          "note": "Totoong Shopee review screenshot (naka-blur ang pangalan) #6"
+        }
+      ]
+    },
+    {
+      "name": "#53 VALUE",
+      "delayUnit": "hour",
+      "delayValue": 26,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Paalala: FDA Reg. No. FR-4000014557073. Tongkat Ali, Ginseng at Maca. COD. Plain packaging. ✅"
+        }
+      ]
+    },
+    {
+      "name": "#54 DOWNSELL",
+      "delayUnit": "hour",
+      "delayValue": 27,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Kung gusto mo lang subukan, boss: 5 caps, ₱349. Walang pressure. 👌"
+        }
+      ],
+      "quickReplies": [
+        "5 caps – ₱349",
+        "⭐ 20 caps – ₱899"
+      ]
+    },
+    {
+      "name": "#55 EMOTION",
+      "delayUnit": "hour",
+      "delayValue": 28,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Hindi ka namin kukulitin nang matagal. Ayaw lang naming palampasin mo kung kailangan mo talaga."
+        }
+      ]
+    },
+    {
+      "name": "#56 OFFER",
+      "delayUnit": "hour",
+      "delayValue": 29,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Kung ready ka na: ⭐ ₱899 · ₱499 · ₱349. COD lahat."
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499",
+        "5 caps – ₱349"
+      ]
+    },
+    {
+      "name": "#57 CLOSE",
+      "delayUnit": "hour",
+      "delayValue": 30,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Dalawang message na lang ito, boss. Pangalan / Number / Address lang kung handa ka na. ✅"
+        }
+      ],
+      "quickReplies": [
+        "⭐ 20 caps – ₱899",
+        "10 caps – ₱499"
+      ]
+    },
+    {
+      "name": "#58 CLOSE",
+      "delayUnit": "hour",
+      "delayValue": 31,
+      "cards": [
+        {
+          "type": "text",
+          "text": "Ito na ang huli naming message. Kung handa ka na kahit kailan, i-type lang ang \"ORDER\" at babalikan ka namin agad. Salamat, boss! 💪"
+        }
+      ],
+      "quickReplies": [
+        "ORDER"
+      ]
+    }
+  ]
+}
